@@ -2,182 +2,200 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Hub;
 use App\Models\Transaction;
-use App\Models\Hub; // Wajib dipanggil supaya sistem mengenali ruangan
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
+     * Tampilkan form transaksi kasir untuk ruangan tertentu.
      */
     public function create(Request $request)
     {
-        // Menangkap data Ruangan (Hub) mana yang diklik oleh operator
-        $hub = Hub::findOrFail($request->hub);
-        
-        // Melempar data ruangan tersebut ke halaman form kasir
-        return view('transactions.create', compact('hub'));
+        $hub = Hub::findOrFail($request->query('hub'));
+        $addOns = Transaction::ADD_ONS;
+
+        return view('transactions.create', compact('hub', 'addOns'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan transaksi baru dari kasir admin.
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'hub_id' => 'required',
-            'customer_name' => 'required',
+        $addOnRule = 'nullable|in:' . implode(',', array_keys(Transaction::ADD_ONS));
+
+        $validated = $request->validate([
+            'hub_id' => 'required|exists:hubs,id',
+            'customer_name' => 'required|string|max:120',
             'start_time' => 'required|date',
-            'duration_hours' => 'required|integer|min:1',
+            'duration_hours' => 'required|integer|min:1|max:24',
+            'add_on' => $addOnRule,
         ]);
 
-        $hub = Hub::findOrFail($request->hub_id);
-        
-        // 1. Hitung Waktu
-        $startTime = \Carbon\Carbon::parse($request->start_time);
-        $endTime = (clone $startTime)->addHours((int) $request->duration_hours);
+        $hub = Hub::findOrFail($validated['hub_id']);
 
-        // 2. CEK KONFLIK JADWAL (Fitur Pro)
-        // Cari apakah ada transaksi lain di ruangan yang sama pada jam yang bersinggungan
-        $conflict = Transaction::where('hub_id', $hub->id)
-            ->whereIn('status', ['Active', 'Booked'])
-            ->where(function($query) use ($startTime, $endTime) {
-                $query->whereBetween('start_time', [$startTime, $endTime])
-                      ->orWhereBetween('end_time', [$startTime, $endTime])
-                      ->orWhere(function($q) use ($startTime, $endTime) {
-                          $q->where('start_time', '<=', $startTime)
-                            ->where('end_time', '>=', $endTime);
-                      });
-            })->exists();
-
-        if ($conflict) {
-            return back()->withErrors(['msg' => 'Gagal! Ruangan ini sudah dibooking orang lain pada jam tersebut.']);
+        if ($hub->status === 'Maintenance') {
+            return back()
+                ->withErrors(['msg' => 'Ruangan sedang dalam status Maintenance dan belum dapat disewa.'])
+                ->withInput();
         }
 
-        // 3. Tentukan Status & Update Ruangan
-        // Jika start_time adalah masa depan, statusnya 'Booked'
-        // Jika start_time adalah sekarang (toleransi 1 menit), statusnya 'Active'
-        $status = $startTime->isFuture() ? 'Booked' : 'Active';
+        $durationHours = (int) $validated['duration_hours'];
+        $startTime = Carbon::parse($validated['start_time']);
+        $endTime = (clone $startTime)->addHours($durationHours);
 
-        // 4. Kalkulasi Harga Add-On
-        $addOnPrices = [
-            'snack'          => 15000,
-            'controller_ps5' => 10000,
-            'nintendo'       => 20000,
-            'vr_gear'        => 25000,
-        ];
-        $addOnName  = $request->add_on ?: null;
-        $addOnPrice = $addOnPrices[$addOnName] ?? 0;
-        $totalPrice = ($request->duration_hours * $hub->price_per_hour) + $addOnPrice;
+        // Toleransi 1 menit untuk sesi langsung mulai; lebih dari itu dianggap reservasi terjadwal
+        $status = $startTime->greaterThan(now()->addMinute()) ? 'Booked' : 'Active';
 
-        // 5. Simpan Transaksi
+        if ($status === 'Active' && $hub->status === 'Disewa') {
+            return back()
+                ->withErrors(['msg' => 'Ruangan sedang dipakai saat ini. Pilih waktu mulai mendatang atau hentikan sesi aktif lebih dulu.'])
+                ->withInput();
+        }
+
+        $conflict = Transaction::where('hub_id', $hub->id)
+            ->whereIn('status', ['Active', 'Booked'])
+            ->where('start_time', '<', $endTime)
+            ->where('end_time', '>', $startTime)
+            ->exists();
+
+        if ($conflict) {
+            return back()
+                ->withErrors(['msg' => 'Gagal: ruangan sudah dibooking pada rentang jam tersebut.'])
+                ->withInput();
+        }
+
+        $addOnName = $validated['add_on'] ?? null;
+        $addOnPrice = $addOnName ? Transaction::ADD_ONS[$addOnName]['price'] : 0;
+        $totalPrice = ($durationHours * $hub->price_per_hour) + $addOnPrice;
+
         Transaction::create([
-            'hub_id'         => $hub->id,
-            'customer_name'  => $request->customer_name,
-            'duration_hours' => $request->duration_hours,
-            'add_on_name'    => $addOnName,
-            'add_on_price'   => $addOnPrice,
-            'total_price'    => $totalPrice,
-            'start_time'     => $startTime,
-            'end_time'       => $endTime,
-            'status'         => $status,
+            'hub_id' => $hub->id,
+            'customer_name' => trim($validated['customer_name']),
+            'duration_hours' => $durationHours,
+            'add_on_name' => $addOnName,
+            'add_on_price' => $addOnPrice,
+            'total_price' => $totalPrice,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+            'status' => $status,
         ]);
 
-        // Jika statusnya Active, ubah ruangan jadi 'Disewa' agar timer muncul
-        if ($status == 'Active') {
+        if ($status === 'Active') {
             $hub->update(['status' => 'Disewa']);
         }
 
-        return redirect()->route('hubs.index');
+        $message = $status === 'Active'
+            ? 'Sesi bermain di ' . $hub->hub_number . ' telah dimulai.'
+            : 'Reservasi ' . $hub->hub_number . ' berhasil dijadwalkan.';
+
+        return redirect()->route('hubs.index')->with('success', $message);
     }
 
     /**
-     * Display the specified resource.
+     * Laporan pendapatan 7 hari terakhir dan ringkasan transaksi selesai.
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
-
     public function report()
     {
-        // Ambil data pendapatan 7 Hari Terakhir
+        $since = now()->subDays(7);
+
         $chartData = Transaction::where('status', 'Completed')
-            ->where('created_at', '>=', now()->subDays(7))
+            ->where('created_at', '>=', $since)
             ->selectRaw('DATE(created_at) as date, SUM(total_price) as total')
             ->groupBy('date')
             ->orderBy('date', 'asc')
             ->get();
 
         $chartLabels = $chartData->pluck('date')->toArray();
-        $chartValues = $chartData->pluck('total')->toArray();
+        $chartValues = $chartData->pluck('total')->map(fn ($value) => (int) $value)->toArray();
 
-        return view('reports.index', compact('chartLabels', 'chartValues'));
+        $revenueLast7Days = (int) Transaction::where('status', 'Completed')
+            ->where('created_at', '>=', $since)
+            ->sum('total_price');
+
+        $completedCount7Days = Transaction::where('status', 'Completed')
+            ->where('created_at', '>=', $since)
+            ->count();
+
+        $totalCompletedRevenue = (int) Transaction::where('status', 'Completed')->sum('total_price');
+        $totalCompletedCount = Transaction::where('status', 'Completed')->count();
+        $avgTransactionValue = $totalCompletedCount > 0
+            ? (int) round($totalCompletedRevenue / $totalCompletedCount)
+            : 0;
+
+        $recentTransactions = Transaction::with('hub')
+            ->where('status', 'Completed')
+            ->latest('end_time')
+            ->limit(10)
+            ->get();
+
+        return view('reports.index', compact(
+            'chartLabels',
+            'chartValues',
+            'revenueLast7Days',
+            'completedCount7Days',
+            'totalCompletedRevenue',
+            'avgTransactionValue',
+            'recentTransactions'
+        ));
     }
 
+    /**
+     * Daftar reservasi berstatus Booked.
+     */
     public function bookingList()
     {
-        // Mengambil transaksi yang statusnya 'Booked' dan diurutkan berdasarkan waktu mulai terdekat
         $bookings = Transaction::with('hub')
-                    ->where('status', 'Booked')
-                    ->orderBy('start_time', 'asc')
-                    ->get();
+            ->where('status', 'Booked')
+            ->orderBy('start_time', 'asc')
+            ->get();
 
         return view('transactions.booking', compact('bookings'));
     }
 
-    public function startBooking($id)
+    /**
+     * Mulai sesi dari daftar reservasi.
+     */
+    public function startBooking(string $id)
     {
-        $transaction = Transaction::findOrFail($id);
+        $transaction = Transaction::with('hub')->findOrFail($id);
 
-        // 1. Ubah status transaksi menjadi Active
-        // PRO TIP: Kita me-reset waktu mulai menjadi 'SEKARANG' (now).
-        // Kenapa? Agar pelanggan yang telat 5 menit tidak rugi waktu sewa
+        if ($transaction->status !== 'Booked') {
+            return back()->withErrors(['msg' => 'Reservasi ini sudah diproses dan tidak berstatus Booked.']);
+        }
+
+        $hub = $transaction->hub;
+        if (! $hub || $hub->status !== 'Tersedia') {
+            return back()->withErrors(['msg' => 'Ruangan belum tersedia untuk dimulai. Hentikan sesi aktif atau cek status ruangan terlebih dahulu.']);
+        }
+
+        $newStart = now();
+        $newEnd = (clone $newStart)->addHours((int) $transaction->duration_hours);
+
+        $conflict = Transaction::where('hub_id', $hub->id)
+            ->where('id', '!=', $transaction->id)
+            ->whereIn('status', ['Active', 'Booked'])
+            ->where('start_time', '<', $newEnd)
+            ->where('end_time', '>', $newStart)
+            ->exists();
+
+        if ($conflict) {
+            return back()->withErrors(['msg' => 'Tidak dapat memulai sesi karena bentrok dengan jadwal lain di ruangan ini.']);
+        }
+
         $transaction->update([
             'status' => 'Active',
-            'start_time' => now(),
-            'end_time' => now()->addHours($transaction->duration_hours)
+            'start_time' => $newStart,
+            'end_time' => $newEnd,
         ]);
 
-        // 2. Ubah status ruangan menjadi Disewa
-        $transaction->hub->update([
-            'status' => 'Disewa'
-        ]);
+        $hub->update(['status' => 'Disewa']);
 
-        // 3. Kembalikan ke halaman Dashboard Utama
-        return redirect()->route('hubs.index');
+        return redirect()
+            ->route('hubs.index')
+            ->with('success', 'Reservasi atas nama ' . $transaction->customer_name . ' di ' . $hub->hub_number . ' telah dimulai.');
     }
 }

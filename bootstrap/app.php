@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,6 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
+
+        $middleware->redirectUsersTo(function (Request $request): string {
+            if ($request->user()?->isAdmin()) {
+                return route('hubs.index');
+            }
+
+            return route('customer.dashboard');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

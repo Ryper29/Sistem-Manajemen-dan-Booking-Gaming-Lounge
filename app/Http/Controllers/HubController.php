@@ -10,24 +10,24 @@ class HubController extends Controller
 {
     public function index()
     {
-        // Mengambil data Hub sekaligus membawa data Transaksinya yang sedang 'Active'
-        $hubs = Hub::with(['transactions' => function($query) {
-            $query->where('status', 'Active');
-        }])->orderBy('hub_number', 'asc')->get();
+        $hubs = Hub::with(['transactions' => function ($query) {
+            $query->where('status', 'Active')->latest('start_time');
+        }])
+            ->orderByRaw("CASE tier WHEN 'Standard' THEN 1 WHEN 'VIP' THEN 2 WHEN 'VVIP' THEN 3 ELSE 4 END")
+            ->orderBy('hub_number', 'asc')
+            ->get();
 
-        // Statistik Cepat (Angka di atas)
         $activeRooms = Hub::where('status', 'Disewa')->count();
         $totalTransactions = Transaction::count();
         $totalRevenue = Transaction::sum('total_price');
 
-        // Kirim semuanya ke halaman depan (View) TANPA data chart
         return view('hubs.index', compact(
             'hubs', 'activeRooms', 'totalTransactions', 'totalRevenue'
         ));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan form tambah ruangan.
      */
     public function create()
     {
@@ -35,86 +35,67 @@ class HubController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan ruangan baru ke database.
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'hub_number' => 'required|unique:hubs,hub_number',
-            'tier'       => 'required|in:Standard,VIP,VVIP',
+        $request->merge([
+            'hub_number' => trim((string) $request->hub_number),
         ]);
 
-        // Logika penentuan fasilitas & harga otomatis
+        $validated = $request->validate([
+            'hub_number' => 'required|string|max:50|unique:hubs,hub_number',
+            'tier' => 'required|in:Standard,VIP,VVIP',
+        ]);
+
         $tierSettings = [
             'Standard' => ['price' => 15000, 'features' => 'PS5, DualSense'],
-            'VIP'      => ['price' => 25000, 'features' => 'PS5, Nintendo Switch, Pro Controller'],
-            'VVIP'     => ['price' => 40000, 'features' => 'PS5, Nintendo, VR Gear, Netflix 4K'],
+            'VIP' => ['price' => 25000, 'features' => 'PS5, Nintendo Switch, Pro Controller'],
+            'VVIP' => ['price' => 40000, 'features' => 'PS5, Nintendo, VR Gear, Netflix 4K'],
         ];
 
-        $settings = $tierSettings[$request->tier];
+        $settings = $tierSettings[$validated['tier']];
 
-        Hub::create([
-            'hub_number'     => $request->hub_number,
-            'tier'           => $request->tier,
-            'facilities'     => $settings['features'],
+        $hub = Hub::create([
+            'hub_number' => $validated['hub_number'],
+            'tier' => $validated['tier'],
+            'facilities' => $settings['features'],
             'price_per_hour' => $settings['price'],
-            'status'         => 'Tersedia'
+            'status' => 'Tersedia',
         ]);
 
-        return redirect()->route('hubs.index');
+        return redirect()
+            ->route('hubs.index')
+            ->with('success', 'Ruangan ' . $hub->hub_number . ' berhasil ditambahkan.');
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
+     * Perbarui status ruangan dan selesaikan transaksi aktif bila perlu.
      */
     public function update(Request $request, string $id)
     {
+        $validated = $request->validate([
+            'status' => 'required|in:Tersedia,Disewa,Maintenance',
+        ]);
+
         $hub = Hub::findOrFail($id);
-        
-        // 1. Ubah status ruangan (Hub)
-        $hub->update(['status' => $request->status]);
+        $hub->update(['status' => $validated['status']]);
 
-        // 2. LOGIKA BARU: Jika ruangan di-STOP (menjadi Tersedia)
-        if ($request->status == 'Tersedia') {
-            
-            // Cari transaksi yang masih 'Active' di ruangan ini
-            $activeTransaction = Transaction::where('hub_id', $hub->id)
+        if (in_array($validated['status'], ['Tersedia', 'Maintenance'], true)) {
+            Transaction::where('hub_id', $hub->id)
                 ->where('status', 'Active')
-                ->first();
-
-            // Jika ketemu, ubah statusnya jadi 'Completed' (Selesai)
-            if ($activeTransaction) {
-                $activeTransaction->update([
+                ->update([
                     'status' => 'Completed',
-                    'end_time' => now() // Ubah jam selesainya menjadi waktu saat tombol STOP ditekan
+                    'end_time' => now(),
                 ]);
-            }
         }
 
-        return redirect()->route('hubs.index');
-    }
+        $message = $validated['status'] === 'Tersedia'
+            ? 'Status ruangan ' . $hub->hub_number . ' diperbarui menjadi Tersedia.'
+            : 'Status ruangan ' . $hub->hub_number . ' diperbarui menjadi ' . $validated['status'] . '.';
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()
+            ->route('hubs.index')
+            ->with('success', $message);
     }
 }
