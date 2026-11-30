@@ -4,23 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun - RYPER_HUB</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-zinc-950 text-zinc-300 min-h-screen flex items-center justify-center p-6 font-sans relative overflow-hidden">
+<body class="bg-zinc-950 text-zinc-200 min-h-dvh flex items-center justify-center p-4 sm:p-6 font-sans antialiased">
 
-    <div class="absolute top-1/4 left-1/3 w-80 h-80 bg-emerald-500/10 blur-[120px] rounded-full z-0 pointer-events-none"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-teal-500/5 blur-[100px] rounded-full z-0 pointer-events-none"></div>
-
-    <div class="bg-zinc-900/80 backdrop-blur border border-zinc-800 rounded-2xl p-8 w-full max-w-sm shadow-2xl relative z-10">
+    <main class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 sm:p-8 w-full max-w-sm">
         <div class="text-center mb-8">
-            <a href="/" class="text-3xl font-black text-white tracking-widest uppercase mb-1 block">RYPER<span class="text-emerald-500">_</span>HUB</a>
-            <p class="text-zinc-500 text-xs font-mono uppercase tracking-widest">Buat Akun Baru</p>
+            <a href="{{ route('home') }}" class="text-2xl font-bold text-white tracking-wider inline-block mb-1">
+                RYPER<span class="text-emerald-500">_</span>HUB
+            </a>
+            <p class="text-zinc-400 text-sm">Buat akun customer baru</p>
         </div>
 
-        {{-- Tampilkan error validasi --}}
         @if ($errors->any())
-            <div class="bg-rose-500/10 border border-rose-500/50 text-rose-400 p-3 rounded-md text-xs font-bold mb-6">
-                <ul class="space-y-1 text-center">
+            <div role="alert" class="bg-zinc-950 border border-zinc-800 border-l-[3px] border-l-rose-500 text-rose-400 px-4 py-3 rounded-lg text-sm mb-6">
+                <ul class="space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -32,41 +30,71 @@
             @csrf
 
             <div>
-                <label for="name" class="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Nama Lengkap</label>
+                <label for="name" class="block text-sm font-medium text-zinc-300 mb-2">Nama lengkap</label>
                 <input type="text" name="name" id="name" value="{{ old('name') }}" required autofocus
-                    placeholder="Nama kamu"
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-white placeholder-zinc-700 font-mono focus:outline-none focus:border-emerald-500 transition-colors">
+                    autocomplete="name" placeholder="Nama kamu"
+                    class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition-colors">
             </div>
 
             <div>
-                <label for="reg-email" class="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Email</label>
+                <label for="reg-email" class="block text-sm font-medium text-zinc-300 mb-2">Email</label>
                 <input type="email" name="email" id="reg-email" value="{{ old('email') }}" required
+                    autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false"
                     placeholder="email@kamu.com"
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-emerald-400 placeholder-zinc-700 font-mono focus:outline-none focus:border-emerald-500 transition-colors">
+                    class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition-colors">
             </div>
 
             <div>
-                <label for="reg-password" class="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Password <span class="text-zinc-600 normal-case">(min. 8 karakter)</span></label>
-                <input type="password" name="password" id="reg-password" required
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-emerald-400 font-mono tracking-widest focus:outline-none focus:border-emerald-500 transition-colors">
+                <label for="reg-password" class="block text-sm font-medium text-zinc-300 mb-1">Password</label>
+                <p id="password-hint" class="text-xs text-zinc-500 mb-2">Minimal 8 karakter.</p>
+                <div class="relative">
+                    <input type="password" name="password" id="reg-password" required minlength="8"
+                        autocomplete="new-password" aria-describedby="password-hint"
+                        class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg pl-3.5 pr-20 py-2.5 text-zinc-100 focus:outline-none focus:border-emerald-500 transition-colors">
+                    <button type="button" data-toggle-password="reg-password" aria-pressed="false" aria-label="Tampilkan password"
+                        class="absolute inset-y-1 right-1 px-2.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 rounded-md">
+                        Lihat
+                    </button>
+                </div>
             </div>
 
             <div>
-                <label for="password_confirmation" class="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Konfirmasi Password</label>
-                <input type="password" name="password_confirmation" id="password_confirmation" required
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-emerald-400 font-mono tracking-widest focus:outline-none focus:border-emerald-500 transition-colors">
+                <label for="password_confirmation" class="block text-sm font-medium text-zinc-300 mb-2">Konfirmasi password</label>
+                <div class="relative">
+                    <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8"
+                        autocomplete="new-password"
+                        class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg pl-3.5 pr-20 py-2.5 text-zinc-100 focus:outline-none focus:border-emerald-500 transition-colors">
+                    <button type="button" data-toggle-password="password_confirmation" aria-pressed="false" aria-label="Tampilkan konfirmasi password"
+                        class="absolute inset-y-1 right-1 px-2.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 rounded-md">
+                        Lihat
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" id="register-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-md font-bold text-xs tracking-widest transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)] mt-4 uppercase hover:shadow-[0_0_25px_rgba(16,185,129,0.4)]">
-                Buat Akun
+            <button type="submit" id="register-btn"
+                class="w-full min-h-11 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-4 rounded-lg font-semibold text-sm transition-colors">
+                Buat akun
             </button>
         </form>
 
-        <p class="text-center text-zinc-600 text-xs mt-6">
+        <p class="text-center text-zinc-400 text-sm mt-6">
             Sudah punya akun?
-            <a href="{{ route('login') }}" class="text-emerald-400 hover:text-emerald-300 font-bold transition-colors">Masuk di sini</a>
+            <a href="{{ route('login') }}" class="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">Masuk di sini</a>
         </p>
-    </div>
+    </main>
 
+    <script>
+        document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(btn.dataset.togglePassword);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+                btn.textContent = show ? 'Tutup' : 'Lihat';
+            });
+        });
+    </script>
 </body>
 </html>
