@@ -3,22 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - RYPER_HUB</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Dashboard Customer - RYPER_HUB</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-zinc-950 text-white font-sans antialiased min-h-screen">
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-dvh">
 
-    {{-- NAVBAR --}}
-    <nav class="fixed w-full z-50 border-b border-zinc-800/50 bg-zinc-950/90 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="{{ route('customer.dashboard') }}" class="text-2xl font-black tracking-widest uppercase">RYPER<span class="text-emerald-500">_</span>HUB</a>
-            <div class="flex items-center gap-4">
-                <span class="text-zinc-400 text-sm hidden md:block">
-                    Halo, <span class="text-emerald-400 font-bold">{{ Auth::user()->name }}</span>
+    <nav class="sticky top-0 w-full z-40 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center gap-3">
+            <a href="{{ route('customer.dashboard') }}" class="text-xl sm:text-2xl font-bold tracking-wider text-white">
+                RYPER<span class="text-emerald-500">_</span>HUB
+            </a>
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <span class="text-zinc-400 text-xs sm:text-sm truncate max-w-[140px] sm:max-w-none">
+                    Halo, <span class="text-zinc-100 font-semibold">{{ Auth::user()->name }}</span>
                 </span>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" id="logout-btn" class="text-xs font-bold text-zinc-400 hover:text-rose-400 transition-colors border border-zinc-800 hover:border-rose-800 px-4 py-2 rounded-lg">
+                    <button type="submit" id="logout-btn"
+                        class="min-h-10 px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-rose-400 hover:bg-zinc-800/70 border border-zinc-800 transition-colors">
                         Keluar
                     </button>
                 </form>
@@ -26,117 +28,176 @@
         </div>
     </nav>
 
-    <div class="pt-24 pb-16 max-w-7xl mx-auto px-6">
+    <main class="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
 
-        {{-- Flash success message --}}
         @if (session('success'))
-            <div class="mb-6 bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 px-5 py-4 rounded-xl text-sm font-bold flex items-center gap-3">
-                <span class="text-lg">✅</span> {{ session('success') }}
+            <div role="status" class="bg-zinc-900 border border-zinc-800 border-l-[3px] border-l-emerald-500 text-zinc-100 px-4 py-3.5 rounded-lg text-sm">
+                {{ session('success') }}
             </div>
         @endif
 
-        {{-- HEADER --}}
-        <div class="mb-10">
-            <h1 class="text-4xl font-black uppercase tracking-tight mb-2">
-                Pilih <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-600">Ruangan</span>
-            </h1>
-            <p class="text-zinc-500">Pilih ruangan yang tersedia dan booking sekarang sebelum penuh.</p>
-        </div>
-
-        {{-- MY ACTIVE BOOKINGS --}}
-        @if($myBookings->count() > 0)
-        <div class="mb-12">
-            <h2 class="text-xs font-black uppercase tracking-widest text-zinc-500 mb-4">🗓️ Booking Aktif Kamu</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                @foreach($myBookings as $booking)
-                <div class="bg-zinc-900 border border-emerald-500/30 rounded-xl p-5 flex justify-between items-center">
-                    <div>
-                        <div class="text-emerald-400 font-black text-sm mb-1">
-                            HUB #{{ $booking->hub->hub_number }} — {{ $booking->hub->tier }}
-                        </div>
-                        <div class="text-zinc-400 text-xs font-mono">
-                            {{ \Carbon\Carbon::parse($booking->start_time)->format('d M Y, H:i') }}
-                            &rarr;
-                            {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
-                        </div>
-                        <div class="text-zinc-500 text-xs mt-1">{{ $booking->duration_hours }} jam · Rp {{ number_format($booking->total_price, 0, ',', '.') }}</div>
-                    </div>
-                    <span class="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full
-                        {{ $booking->status === 'Active' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50' : 'bg-amber-500/20 text-amber-400 border border-amber-500/50' }}">
-                        {{ $booking->status === 'Active' ? 'Berlangsung' : 'Menunggu' }}
-                    </span>
-                </div>
+        @if ($errors->any())
+            <div role="alert" class="bg-zinc-900 border border-zinc-800 border-l-[3px] border-l-rose-500 text-rose-400 px-4 py-3.5 rounded-lg text-sm">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
                 @endforeach
             </div>
-        </div>
         @endif
 
-        {{-- ROOM CATALOG --}}
-        <div>
-            <h2 class="text-xs font-black uppercase tracking-widest text-zinc-500 mb-6">🎮 Semua Ruangan</h2>
+        <header class="border-b border-zinc-800 pb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-1">
+                Pilih ruangan
+            </h1>
+            <p class="text-zinc-400 text-sm sm:text-base">
+                Cek ketersediaan ruangan dan buat jadwal booking sesuai waktu bermain kamu.
+            </p>
+        </header>
 
-            @php
-                $tiers = ['Standard', 'VIP', 'VVIP'];
-            @endphp
-
-            @foreach($tiers as $tier)
-                @php $tierHubs = $hubs->where('tier', $tier); @endphp
-                @if($tierHubs->count() > 0)
-                <div class="mb-10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="text-emerald-500 font-black text-xs uppercase tracking-widest">{{ $tier }} Tier</span>
-                        <div class="flex-1 h-px bg-zinc-800"></div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        @foreach($tierHubs as $hub)
-                        <div class="bg-zinc-900 border rounded-xl p-5 flex flex-col gap-4 transition-all duration-200
-                            {{ $hub->status === 'Tersedia' ? 'border-zinc-800 hover:border-emerald-500/50 group' : 'border-zinc-800 opacity-60' }}">
-
-                            {{-- Header --}}
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <div class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Hub #{{ $hub->hub_number }}</div>
-                                    <div class="text-xl font-black">
-                                        HUB<span class="text-zinc-500">_</span>{{ str_pad($hub->hub_number, 2, '0', STR_PAD_LEFT) }}
-                                    </div>
+        {{-- Booking aktif & terjadwal --}}
+        @if ($myBookings->isNotEmpty())
+            <section aria-labelledby="active-bookings-heading">
+                <h2 id="active-bookings-heading" class="text-sm font-semibold text-zinc-300 mb-4">
+                    Booking aktif kamu
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach ($myBookings as $booking)
+                        <article class="bg-zinc-900 border border-zinc-800 border-l-[3px] {{ $booking->status === 'Active' ? 'border-l-emerald-500' : 'border-l-amber-500' }} rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <div class="text-white font-semibold text-sm">
+                                    {{ $booking->hub->hub_number }} ({{ $booking->hub->tier }})
                                 </div>
-                                <span class="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full
-                                    {{ $hub->status === 'Tersedia' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/10 text-rose-400 border border-rose-500/30' }}">
-                                    {{ $hub->status === 'Tersedia' ? 'Tersedia' : 'Penuh' }}
-                                </span>
+                                <div class="text-zinc-300 text-xs sm:text-sm tabular-nums">
+                                    {{ $booking->start_time->format('d M Y, H:i') }} s/d {{ $booking->end_time->format('H:i') }}
+                                </div>
+                                <div class="text-zinc-400 text-xs tabular-nums">
+                                    {{ $booking->duration_hours }} jam
+                                    @if ($booking->addOnLabel())
+                                        &middot; {{ $booking->addOnLabel() }}
+                                    @endif
+                                    &middot; Rp {{ number_format($booking->total_price, 0, ',', '.') }}
+                                </div>
                             </div>
-
-                            {{-- Price --}}
-                            <div class="text-2xl font-black {{ $tier === 'VVIP' ? 'text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500' : '' }}">
-                                Rp {{ number_format($hub->price_per_hour / 1000, 0) }}k
-                                <span class="text-zinc-600 text-sm font-normal">/jam</span>
-                            </div>
-
-                            {{-- Facilities --}}
-                            <p class="text-zinc-500 text-xs leading-relaxed flex-1">
-                                {{ $hub->facilities }}
-                            </p>
-
-                            {{-- CTA --}}
-                            @if($hub->status === 'Tersedia')
-                                <a href="{{ route('customer.booking', $hub->id) }}" id="book-hub-{{ $hub->id }}"
-                                    class="block w-full text-center bg-zinc-800 group-hover:bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-sm transition-all hover:scale-[1.02]">
-                                    Booking Sekarang
-                                </a>
-                            @else
-                                <button disabled class="w-full text-center bg-zinc-800/50 text-zinc-600 font-bold py-2.5 rounded-lg text-sm cursor-not-allowed">
-                                    Tidak Tersedia
-                                </button>
-                            @endif
-                        </div>
-                        @endforeach
-                    </div>
+                            <span class="text-xs font-semibold shrink-0 {{ $booking->status === 'Active' ? 'text-emerald-400' : 'text-amber-400' }}">
+                                {{ $booking->status === 'Active' ? 'Berlangsung' : 'Terjadwal' }}
+                            </span>
+                        </article>
+                    @endforeach
                 </div>
-                @endif
-            @endforeach
-        </div>
+            </section>
+        @endif
 
-    </div>
+        {{-- Katalog ruangan --}}
+        <section aria-labelledby="rooms-catalog-heading">
+            <h2 id="rooms-catalog-heading" class="text-sm font-semibold text-zinc-300 mb-6">
+                Semua ruangan
+            </h2>
 
+            @if ($hubs->isEmpty())
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-10 text-center text-sm text-zinc-400">
+                    Belum ada ruangan yang tersedia saat ini. Silakan cek kembali beberapa saat lagi.
+                </div>
+            @else
+                @foreach (['Standard', 'VIP', 'VVIP'] as $tier)
+                    @php $tierHubs = $hubs->where('tier', $tier); @endphp
+                    @if ($tierHubs->isNotEmpty())
+                        <div class="mb-10 last:mb-0">
+                            <div class="flex items-center gap-3 mb-4">
+                                <h3 class="text-emerald-400 font-semibold text-xs uppercase tracking-wider">{{ $tier }} tier</h3>
+                                <div class="flex-1 h-px bg-zinc-800"></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                @foreach ($tierHubs as $hub)
+                                    @php
+                                        $isAvailable = $hub->status === 'Tersedia';
+                                        $statusLabel = match ($hub->status) {
+                                            'Tersedia' => 'Tersedia',
+                                            'Maintenance' => 'Maintenance',
+                                            default => 'Sedang dipakai',
+                                        };
+                                        $statusColor = match ($hub->status) {
+                                            'Tersedia' => 'text-emerald-400',
+                                            'Maintenance' => 'text-amber-400',
+                                            default => 'text-rose-400',
+                                        };
+                                    @endphp
+                                    <article class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col gap-4 {{ $isAvailable ? 'hover:border-zinc-700' : 'opacity-75' }} transition-colors">
+                                        <div class="flex justify-between items-start gap-2">
+                                            <div>
+                                                <p class="text-xs text-zinc-500 mb-0.5">{{ $hub->tier }}</p>
+                                                <h4 class="text-xl font-bold text-white">{{ $hub->hub_number }}</h4>
+                                            </div>
+                                            <span class="text-xs font-semibold {{ $statusColor }} shrink-0">
+                                                {{ $statusLabel }}
+                                            </span>
+                                        </div>
+
+                                        <div class="text-2xl font-bold text-white tabular-nums">
+                                            Rp {{ number_format($hub->price_per_hour, 0, ',', '.') }}
+                                            <span class="text-zinc-500 text-xs font-normal">/jam</span>
+                                        </div>
+
+                                        <p class="text-zinc-400 text-xs leading-relaxed flex-1">
+                                            {{ $hub->facilities }}
+                                        </p>
+
+                                        @if ($isAvailable)
+                                            <a href="{{ route('customer.booking', $hub->id) }}" id="book-hub-{{ $hub->id }}"
+                                                class="w-full min-h-11 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+                                                Booking sekarang
+                                            </a>
+                                        @elseif ($hub->status === 'Disewa')
+                                            <a href="{{ route('customer.booking', $hub->id) }}" id="book-hub-{{ $hub->id }}"
+                                                class="w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm transition-colors">
+                                                Jadwalkan nanti
+                                            </a>
+                                        @else
+                                            <button type="button" disabled
+                                                class="w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800/50 text-zinc-500 font-medium text-sm cursor-not-allowed">
+                                                Dalam perbaikan
+                                            </button>
+                                        @endif
+                                    </article>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @endforeach
+            @endif
+        </section>
+
+        {{-- Riwayat transaksi pribadi --}}
+        @if ($pastBookings->isNotEmpty())
+            <section aria-labelledby="past-bookings-heading">
+                <h2 id="past-bookings-heading" class="text-sm font-semibold text-zinc-300 mb-4">
+                    Riwayat transaksi terakhir
+                </h2>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-xl divide-y divide-zinc-800/80">
+                    @foreach ($pastBookings as $history)
+                        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-medium text-zinc-200">
+                                    {{ $history->hub?->hub_number ?? 'Ruangan' }} ({{ $history->hub?->tier ?? '-' }})
+                                </p>
+                                <p class="text-xs text-zinc-500 tabular-nums">
+                                    {{ $history->start_time->format('d M Y, H:i') }} &middot; {{ $history->duration_hours }} jam
+                                    @if ($history->addOnLabel())
+                                        &middot; {{ $history->addOnLabel() }}
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-4">
+                                <span class="text-sm font-semibold text-zinc-200 tabular-nums">
+                                    Rp {{ number_format($history->total_price, 0, ',', '.') }}
+                                </span>
+                                <span class="text-xs font-medium text-zinc-400">Selesai</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+    </main>
 </body>
 </html>
