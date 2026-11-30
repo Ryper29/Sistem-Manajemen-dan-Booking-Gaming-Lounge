@@ -25,7 +25,7 @@ Aplikasi web berbasis **Laravel** untuk mengelola dan melakukan booking ruang ga
 
 | Teknologi | Keterangan |
 |-----------|------------|
-| **Laravel 10** | PHP Framework (Backend) |
+| **Laravel 13** | PHP Framework (Backend) |
 | **MySQL** | Database |
 | **Blade** | Template Engine (Frontend) |
 | **Tailwind CSS v4** | CSS Framework |
@@ -36,7 +36,7 @@ Aplikasi web berbasis **Laravel** untuk mengelola dan melakukan booking ruang ga
 ## ⚙️ Cara Instalasi & Menjalankan
 
 ### Prasyarat
-- PHP >= 8.1
+- PHP >= 8.3
 - Composer
 - Node.js & NPM
 - MySQL
@@ -92,10 +92,10 @@ warnet-vip/
 │   ├── Http/
 │   │   ├── Controllers/       # AuthController, CustomerController, TransactionController, dll.
 │   │   └── Middleware/        # EnsureRole (Role-based Access Control)
-│   └── Models/                # User, Room, Transaction
+│   └── Models/                # User, Hub, Transaction
 ├── database/
 │   ├── migrations/            # Skema database
-│   └── seeders/               # Data awal (Admin, Room, dll.)
+│   └── seeders/               # Data awal (Admin, Customer, Hub)
 ├── resources/
 │   └── views/                 # Blade templates (admin, customer, auth)
 └── routes/
