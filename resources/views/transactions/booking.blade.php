@@ -1,51 +1,92 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="mb-10 pb-6 border-b border-zinc-800">
-    <h1 class="text-3xl font-bold text-white tracking-wide uppercase">Daftar Reservasi</h1>
-    <p class="text-zinc-500 mt-1 text-sm">Daftar pelanggan yang telah menjadwalkan sewa.</p>
-</div>
+@section('title', 'Daftar Reservasi')
+@section('page_title', 'Daftar reservasi')
 
-<div class="bg-zinc-900/50 border border-zinc-800 rounded-xl overflow-hidden">
-    <table class="w-full text-left border-collapse">
-        <thead>
-            <tr class="bg-zinc-900 border-b border-zinc-800">
-                <th class="p-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">Pelanggan</th>
-                <th class="p-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">Ruangan</th>
-                <th class="p-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">Jadwal Main</th>
-                <th class="p-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">Durasi</th>
-                <th class="p-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-right">Aksi</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-zinc-800/50">
-            @forelse($bookings as $booking)
-            <tr class="hover:bg-zinc-800/30 transition-colors">
-                <td class="p-4 font-semibold text-white">{{ $booking->customer_name }}</td>
-                <td class="p-4">
-                    <span class="px-2 py-1 bg-zinc-800 text-zinc-400 text-[10px] font-bold rounded border border-zinc-700">
-                        {{ $booking->hub->hub_number }} ({{ $booking->hub->tier }})
-                    </span>
-                </td>
-                <td class="p-4 text-sm text-zinc-400">
-                    {{ \Carbon\Carbon::parse($booking->start_time)->format('d M Y, H:i') }}
-                </td>
-                <td class="p-4 text-sm text-zinc-400">{{ $booking->duration_hours }} Jam</td>
-                <td class="p-4 text-right">
-                    <form action="{{ route('transactions.start', $booking->id) }}" method="POST" class="inline">
-                        @csrf
-                        @method('PUT')
-                        <button type="submit" class="text-[10px] bg-emerald-500/10 hover:bg-emerald-500 text-emerald-500 hover:text-white font-bold px-3 py-1.5 rounded border border-emerald-500/50 transition-all">
-                            MULAI MAIN
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="5" class="p-10 text-center text-zinc-600 italic">Tidak ada jadwal booking untuk saat ini.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
+@section('content')
+    <div class="mb-8 pb-6 border-b border-zinc-800">
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Daftar reservasi</h1>
+        <p class="text-zinc-400 mt-1 text-sm">Pelanggan yang telah menjadwalkan sesi bermain.</p>
+    </div>
+
+    @if (session('success'))
+        <div role="status" class="mb-6 bg-zinc-900 border border-zinc-800 border-l-[3px] border-l-emerald-500 text-zinc-100 px-4 py-3.5 rounded-lg text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div role="alert" class="mb-6 bg-zinc-900 border border-zinc-800 border-l-[3px] border-l-rose-500 text-rose-400 px-4 py-3.5 rounded-lg text-sm">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <div tabindex="0" role="region" aria-labelledby="booking-table-caption"
+        class="table-wrapper bg-zinc-900 border border-zinc-800 rounded-xl">
+        <table class="responsive-table text-left">
+            <caption id="booking-table-caption" class="sr-only">Daftar reservasi ruangan</caption>
+            <thead>
+                <tr class="border-b border-zinc-800 bg-zinc-900/90">
+                    <th scope="col" class="px-4 py-3.5 text-xs font-semibold text-zinc-400">Pelanggan</th>
+                    <th scope="col" class="px-4 py-3.5 text-xs font-semibold text-zinc-400">Ruangan</th>
+                    <th scope="col" class="px-4 py-3.5 text-xs font-semibold text-zinc-400">Jadwal main</th>
+                    <th scope="col" class="px-4 py-3.5 text-xs font-semibold text-zinc-400">Durasi</th>
+                    <th scope="col" class="px-4 py-3.5 text-xs font-semibold text-zinc-400">Total</th>
+                    <th scope="col" class="px-4 py-3.5 text-xs font-semibold text-zinc-400 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/70">
+                @forelse ($bookings as $booking)
+                    @php
+                        $canStart = $booking->hub && $booking->hub->status === 'Tersedia';
+                    @endphp
+                    <tr class="hover:bg-zinc-800/30 transition-colors">
+                        <th scope="row" class="px-4 py-4 font-semibold text-white text-sm">
+                            {{ $booking->customer_name }}
+                        </th>
+                        <td data-label="Ruangan" class="px-4 py-4 text-sm text-zinc-300">
+                            <span>{{ $booking->hub->hub_number }} ({{ $booking->hub->tier }})</span>
+                            @if (! $canStart && $booking->hub)
+                                <span class="block text-xs text-amber-400">Status: {{ $booking->hub->status }}</span>
+                            @endif
+                        </td>
+                        <td data-label="Jadwal main" class="px-4 py-4 text-sm text-zinc-300 tabular-nums">
+                            {{ $booking->start_time->format('d M Y, H:i') }}
+                        </td>
+                        <td data-label="Durasi" class="px-4 py-4 text-sm text-zinc-300 tabular-nums">
+                            {{ $booking->duration_hours }} jam
+                        </td>
+                        <td data-label="Total" class="px-4 py-4 text-sm text-zinc-200 font-medium tabular-nums">
+                            Rp {{ number_format($booking->total_price, 0, ',', '.') }}
+                        </td>
+                        <td data-label="Aksi" class="px-4 py-4 text-right">
+                            @if ($canStart)
+                                <form action="{{ route('transactions.start', $booking->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('PUT')
+                                    <button type="submit"
+                                        class="min-h-9 px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">
+                                        Mulai sesi
+                                    </button>
+                                </form>
+                            @else
+                                <button type="button" disabled
+                                    class="min-h-9 px-3.5 py-1.5 rounded-md bg-zinc-800 text-zinc-500 text-xs font-medium cursor-not-allowed">
+                                    Ruangan sibuk
+                                </button>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" data-empty="true" class="p-10 text-center text-zinc-500 text-sm">
+                            Tidak ada jadwal reservasi untuk saat ini.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 @endsection

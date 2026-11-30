@@ -1,24 +1,31 @@
 @extends('layouts.app')
 
-@section('header_class', 'hidden')
+@section('title', 'Form Sewa Ruangan')
+@section('page_title', 'Sewa ruangan')
 
 @section('content')
-<div class="max-w-xl mx-auto mt-10">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-8 shadow-2xl">
-        <h1 class="text-2xl font-black text-white tracking-wide uppercase mb-2">Form Sewa Ruangan</h1>
-        <p class="text-zinc-500 text-sm mb-6 pb-6 border-b border-zinc-800">
-            <span class="font-bold text-emerald-500">HUB-{{ str_pad(request('hub'), 2, '0', STR_PAD_LEFT) }}</span>
-        </p>
+    <div class="max-w-xl mx-auto">
+        <div class="mb-6">
+            <a href="{{ route('hubs.index') }}" class="text-sm font-medium text-zinc-400 hover:text-emerald-400 transition-colors">
+                &larr; Kembali ke dashboard
+            </a>
+        </div>
 
-        <form action="{{ route('transactions.store') }}" method="POST">
-            @csrf
-            
-            <input type="hidden" name="hub_id" value="{{ request('hub') }}">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 sm:p-8">
+            <div class="mb-6 pb-6 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-semibold text-emerald-400 mb-1">{{ $hub->tier }} tier</p>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white">Form sewa {{ $hub->hub_number }}</h1>
+                    <p class="text-xs text-zinc-400 mt-1">{{ $hub->facilities }}</p>
+                </div>
+                <div class="text-sm font-semibold text-zinc-200 tabular-nums shrink-0">
+                    Rp {{ number_format($hub->price_per_hour, 0, ',', '.') }}/jam
+                </div>
+            </div>
 
             @if ($errors->any())
-                <div class="mb-6 bg-rose-900/20 border border-rose-800 text-rose-400 px-4 py-3 rounded-md text-sm shadow-inner">
-                    <div class="font-bold uppercase tracking-widest text-xs mb-1">Transaksi Ditolak:</div>
-                    <ul class="list-disc list-inside">
+                <div role="alert" class="mb-6 bg-zinc-950 border border-zinc-800 border-l-[3px] border-l-rose-500 text-rose-400 px-4 py-3 rounded-lg text-sm">
+                    <ul class="space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -26,41 +33,88 @@
                 </div>
             @endif
 
-            <div class="mb-6">
-                <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">Nama Pelanggan</label>
-                <input type="text" name="customer_name" required placeholder="Masukkan nama..."
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors">
-            </div>
+            <form action="{{ route('transactions.store') }}" method="POST" class="space-y-5">
+                @csrf
+                <input type="hidden" name="hub_id" value="{{ $hub->id }}">
 
-            <div class="mb-6">
-                <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">Waktu Mulai</label>
-                <input type="datetime-local" name="start_time" value="{{ now()->format('Y-m-d\TH:i') }}" required
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-white font-mono focus:outline-none focus:border-emerald-500 transition-colors">
-                <p class="text-[10px] text-zinc-600 mt-2">*Biarkan sesuai bawaan jika ingin sewa sekarang.</p>
-            </div>
+                <div>
+                    <label for="customer_name" class="block text-sm font-medium text-zinc-300 mb-2">Nama pelanggan</label>
+                    <input type="text" name="customer_name" id="customer_name" value="{{ old('customer_name') }}" required autofocus
+                        placeholder="Masukkan nama pelanggan"
+                        class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
 
-            <div class="mb-6">
-                <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">Durasi Main (Jam)</label>
-                <input type="number" name="duration_hours" min="1" required placeholder="Contoh: 2"
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-white font-mono focus:outline-none focus:border-emerald-500 transition-colors">
-            </div>
+                <div>
+                    <label for="start_time" class="block text-sm font-medium text-zinc-300 mb-2">Waktu mulai</label>
+                    <input type="datetime-local" name="start_time" id="start_time"
+                        value="{{ old('start_time', now()->format('Y-m-d\TH:i')) }}" required
+                        aria-describedby="start-time-help"
+                        class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 tabular-nums focus:outline-none focus:border-emerald-500 transition-colors">
+                    <p id="start-time-help" class="text-xs text-zinc-500 mt-1.5">
+                        Biarkan waktu sekarang untuk langsung mulai, atau pilih waktu mendatang untuk reservasi.
+                    </p>
+                </div>
 
-            <div class="mb-6">
-                <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2">Fasilitas Tambahan</label>
-                <select name="add_on" class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors appearance-none">
-                    <option value="">-- Tidak Ada Tambahan --</option>
-                    <option value="controller_ps5">Extra Controller PS5 (+ Rp 10.000)</option>
-                    <option value="nintendo">Konsol Nintendo (+ Rp 20.000)</option>
-                    <option value="snack">Paket Snack & Minum (+ Rp 15.000)</option>
-                    <option value="vr_gear">VR Gear (+ Rp 25.000)</option>
-                </select>
-            </div>
+                <div>
+                    <label for="duration_hours" class="block text-sm font-medium text-zinc-300 mb-2">Durasi main (jam)</label>
+                    <input type="number" name="duration_hours" id="duration_hours" min="1" max="24"
+                        value="{{ old('duration_hours', 1) }}" required
+                        class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 tabular-nums focus:outline-none focus:border-emerald-500 transition-colors">
+                </div>
 
-            <div class="flex gap-4 mt-8">
-                <a href="{{ route('hubs.index') }}" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold py-3 px-4 rounded-md text-center transition-colors border border-zinc-700">BATAL</a>
-                <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-md transition-colors shadow-lg">PROSES TRANSAKSI</button>
-            </div>
-        </form>
+                <div>
+                    <label for="add_on" class="block text-sm font-medium text-zinc-300 mb-2">Fasilitas tambahan (opsional)</label>
+                    <select name="add_on" id="add_on"
+                        class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 focus:outline-none focus:border-emerald-500 transition-colors">
+                        <option value="" data-price="0">Tanpa tambahan</option>
+                        @foreach ($addOns as $key => $item)
+                            <option value="{{ $key }}" data-price="{{ $item['price'] }}" {{ old('add_on') === $key ? 'selected' : '' }}>
+                                {{ $item['label'] }} (+Rp {{ number_format($item['price'], 0, ',', '.') }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-4 flex justify-between items-center gap-4">
+                    <span class="text-sm text-zinc-400">Estimasi total</span>
+                    <span id="admin-price-display" class="text-xl font-bold text-emerald-400 tabular-nums">
+                        Rp {{ number_format($hub->price_per_hour, 0, ',', '.') }}
+                    </span>
+                </div>
+
+                <div class="pt-2 flex flex-col-reverse sm:flex-row gap-3">
+                    <a href="{{ route('hubs.index') }}"
+                        class="w-full sm:w-1/3 min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition-colors">
+                        Batal
+                    </a>
+                    <button type="submit"
+                        class="w-full sm:w-2/3 min-h-11 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
+                        Proses transaksi
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const pricePerHour = {{ $hub->price_per_hour }};
+        const durationInput = document.getElementById('duration_hours');
+        const addOnSelect = document.getElementById('add_on');
+        const priceDisplay = document.getElementById('admin-price-display');
+
+        function updateTotal() {
+            const hours = Math.max(0, parseInt(durationInput.value, 10) || 0);
+            const addOnPrice = parseInt(addOnSelect.selectedOptions[0]?.dataset?.price || '0', 10);
+            const total = (hours * pricePerHour) + addOnPrice;
+            priceDisplay.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        durationInput?.addEventListener('input', updateTotal);
+        addOnSelect?.addEventListener('change', updateTotal);
+        updateTotal();
+    });
+</script>
+@endpush
