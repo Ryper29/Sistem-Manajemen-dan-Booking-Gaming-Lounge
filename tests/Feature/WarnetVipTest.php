@@ -51,6 +51,7 @@ class WarnetVipTest extends TestCase
             ->assertSee('EA FC 26')
             ->assertSee('TEKKEN 8')
             ->assertSee('MINECRAFT')
+            ->assertSee('PILIHAN FAVORIT')
             ->assertDontSee('ROBLOX')
             ->assertDontSee('Rekomendasi');
 
@@ -311,6 +312,22 @@ class WarnetVipTest extends TestCase
                 'add_on' => 'invalid_addon',
             ])
             ->assertSessionHasErrors('add_on');
+
+        // Ruangan yang sedang Disewa menampilkan jam kosong dan menyarankan start_time di form booking
+        $activeTx = Transaction::where('hub_id', $hub->id)->where('status', 'Active')->firstOrFail();
+        $expectedTime = $activeTx->end_time->format('H:i');
+        $expectedInputValue = $activeTx->end_time->format('Y-m-d\TH:i');
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Kosong pukul ' . $expectedTime)
+            ->assertSee('Jadwalkan nanti');
+
+        $this->actingAs($customer)
+            ->get(route('customer.booking', $hub->id))
+            ->assertStatus(200)
+            ->assertSee($expectedInputValue);
     }
 
     public function test_admin_booking_list_and_reports_pages_render_empty_and_populated(): void
