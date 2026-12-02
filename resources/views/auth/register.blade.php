@@ -51,8 +51,8 @@
                     <input type="password" name="password" id="reg-password" required minlength="8"
                         autocomplete="new-password" aria-describedby="password-hint"
                         class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg pl-3.5 pr-12 py-2.5 text-zinc-100 focus:outline-none focus:border-emerald-500 transition-colors">
-                    <button type="button" data-toggle-password="reg-password" aria-pressed="false" aria-label="Tampilkan password"
-                        class="absolute inset-y-0 right-0 w-11 text-zinc-400 hover:text-zinc-100 rounded-r-lg transition-colors">
+                    <button type="button" tabindex="-1" data-toggle-password="reg-password" aria-pressed="false" aria-label="Tampilkan password"
+                        class="absolute inset-y-0 right-0 w-11 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded-r-lg transition-colors">
                         <svg data-icon-show class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -70,8 +70,8 @@
                     <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8"
                         autocomplete="new-password"
                         class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg pl-3.5 pr-12 py-2.5 text-zinc-100 focus:outline-none focus:border-emerald-500 transition-colors">
-                    <button type="button" data-toggle-password="password_confirmation" aria-pressed="false" aria-label="Tampilkan konfirmasi password"
-                        class="absolute inset-y-0 right-0 w-11 text-zinc-400 hover:text-zinc-100 rounded-r-lg transition-colors">
+                    <button type="button" tabindex="-1" data-toggle-password="password_confirmation" aria-pressed="false" aria-label="Tampilkan konfirmasi password"
+                        class="absolute inset-y-0 right-0 w-11 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded-r-lg transition-colors">
                         <svg data-icon-show class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
