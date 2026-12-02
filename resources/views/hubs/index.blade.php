@@ -11,7 +11,7 @@
         </div>
 
         <a href="{{ route('hubs.create') }}"
-            class="w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
+            class="inline-flex items-center justify-center text-center w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
             + Tambah ruangan
         </a>
     </div>
@@ -59,7 +59,7 @@
             <p class="text-zinc-300 font-medium mb-2">Belum ada ruangan terdaftar.</p>
             <p class="text-zinc-500 text-sm mb-6">Tambahkan ruangan pertama untuk mulai menerima transaksi atau booking.</p>
             <a href="{{ route('hubs.create') }}"
-                class="min-h-11 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
+                class="inline-flex items-center justify-center text-center min-h-11 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
                 + Tambah ruangan
             </a>
         </div>
@@ -113,7 +113,7 @@
                                     </button>
                                 </form>
                                 <a href="{{ route('transactions.create', ['hub' => $hub->id]) }}"
-                                    class="min-h-9 px-3.5 py-1.5 rounded-md bg-zinc-100 hover:bg-emerald-500 text-zinc-900 hover:text-white text-xs font-semibold transition-colors">
+                                    class="inline-flex items-center justify-center text-center min-h-9 px-3.5 py-1.5 rounded-md bg-zinc-100 hover:bg-emerald-500 text-zinc-900 hover:text-white text-xs font-semibold transition-colors">
                                     Sewa
                                 </a>
                             </div>
