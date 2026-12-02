@@ -85,9 +85,14 @@
                     <div>
                         <label for="start_time" class="block text-sm font-medium text-zinc-300 mb-2">Tanggal & waktu mulai</label>
                         <input type="datetime-local" name="start_time" id="start_time" required
-                            value="{{ old('start_time', now()->format('Y-m-d\TH:i')) }}"
+                            value="{{ old('start_time', $suggestedStartTime->format('Y-m-d\TH:i')) }}"
                             min="{{ now()->format('Y-m-d\TH:i') }}"
                             class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 tabular-nums focus:outline-none focus:border-emerald-500 transition-colors">
+                        @if ($activeTransaction && $activeTransaction->end_time->isFuture())
+                            <p class="text-xs text-zinc-400 mt-1.5 tabular-nums">
+                                Ruangan sedang dipakai hingga pukul {{ $activeTransaction->end_time->format('H:i') }}. Waktu mulai sudah disarankan setelah sesi selesai.
+                            </p>
+                        @endif
                     </div>
 
                     <div>
