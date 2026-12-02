@@ -27,10 +27,8 @@ RUN apt-get update \
         libzip-dev \
         unzip \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo \
         pdo_pgsql \
         pdo_mysql \
-        pdo_sqlite \
         bcmath \
         opcache \
     && rm -rf /var/lib/apt/lists/*
@@ -52,7 +50,7 @@ COPY --from=assets /app/public/build ./public/build
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
     && php artisan package:discover --ansi \
     && chown -R user:user /var/www/html /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf /var/log/apache2 /var/run/apache2 /var/lock/apache2
 
