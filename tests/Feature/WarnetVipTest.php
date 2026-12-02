@@ -44,9 +44,22 @@ class WarnetVipTest extends TestCase
 
     public function test_welcome_page_and_guest_redirect_work_without_loop(): void
     {
-        $this->get('/')->assertStatus(200);
-        $this->get('/login')->assertStatus(200);
-        $this->get('/register')->assertStatus(200);
+        $welcome = $this->get('/');
+        $welcome->assertStatus(200)
+            ->assertSee('GTA V')
+            ->assertSee('GTA VI')
+            ->assertSee('EA FC 26')
+            ->assertSee('TEKKEN 8')
+            ->assertSee('MINECRAFT')
+            ->assertDontSee('ROBLOX')
+            ->assertDontSee('Rekomendasi');
+
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('tabindex="-1"', false);
+        $this->get('/register')
+            ->assertStatus(200)
+            ->assertSee('tabindex="-1"', false);
 
         $admin = $this->makeAdmin();
         $this->actingAs($admin)->get('/login')->assertRedirect(route('hubs.index'));
@@ -75,10 +88,29 @@ class WarnetVipTest extends TestCase
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
 
+        // Login menggunakan email
         $this->post('/login', [
-            'email' => 'budi@example.com',
+            'login' => 'budi@example.com',
             'password' => 'password123',
         ])->assertRedirect(route('customer.dashboard'));
+
+        $this->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
+
+        // Customer dapat login menggunakan nama (case-insensitive)
+        $this->post('/login', [
+            'login' => 'budi santoso',
+            'password' => 'password123',
+        ])->assertRedirect(route('customer.dashboard'));
+
+        $this->post('/logout')->assertRedirect('/login');
+
+        // Admin hanya dapat login menggunakan email, ditolak jika menggunakan nama
+        $this->makeAdmin();
+        $this->post('/login', [
+            'login' => 'Admin Test',
+            'password' => 'password',
+        ])->assertSessionHasErrors('login');
     }
 
     public function test_role_middleware_blocks_cross_role_access(): void
