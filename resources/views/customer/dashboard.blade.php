@@ -143,12 +143,12 @@
 
                                         @if ($isAvailable)
                                             <a href="{{ route('customer.booking', $hub->id) }}" id="book-hub-{{ $hub->id }}"
-                                                class="w-full min-h-11 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+                                                class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
                                                 Booking sekarang
                                             </a>
                                         @elseif ($hub->status === 'Disewa')
                                             <a href="{{ route('customer.booking', $hub->id) }}" id="book-hub-{{ $hub->id }}"
-                                                class="w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm transition-colors">
+                                                class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white font-medium text-sm transition-colors">
                                                 Jadwalkan nanti
                                             </a>
                                         @else
