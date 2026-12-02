@@ -15,7 +15,10 @@ class CustomerController extends Controller
      */
     public function dashboard()
     {
-        $hubs = Hub::orderByRaw("CASE tier WHEN 'Standard' THEN 1 WHEN 'VIP' THEN 2 WHEN 'VVIP' THEN 3 ELSE 4 END")
+        $hubs = Hub::with(['transactions' => function ($query) {
+            $query->where('status', 'Active')->latest('end_time');
+        }])
+            ->orderByRaw("CASE tier WHEN 'Standard' THEN 1 WHEN 'VIP' THEN 2 WHEN 'VVIP' THEN 3 ELSE 4 END")
             ->orderBy('hub_number', 'asc')
             ->get();
 
@@ -49,8 +52,16 @@ class CustomerController extends Controller
         }
 
         $addOns = Transaction::ADD_ONS;
+        $activeTransaction = Transaction::where('hub_id', $hub->id)
+            ->where('status', 'Active')
+            ->latest('end_time')
+            ->first();
 
-        return view('customer.booking', compact('hub', 'addOns'));
+        $suggestedStartTime = ($activeTransaction && $activeTransaction->end_time->isFuture())
+            ? $activeTransaction->end_time
+            : now();
+
+        return view('customer.booking', compact('hub', 'addOns', 'activeTransaction', 'suggestedStartTime'));
     }
 
     /**
