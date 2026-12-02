@@ -110,6 +110,8 @@
                                 @foreach ($tierHubs as $hub)
                                     @php
                                         $isAvailable = $hub->status === 'Tersedia';
+                                        $isMaintenance = $hub->status === 'Maintenance';
+                                        $activeSession = $hub->transactions->first();
                                         $statusLabel = match ($hub->status) {
                                             'Tersedia' => 'Tersedia',
                                             'Maintenance' => 'Maintenance',
@@ -121,15 +123,22 @@
                                             default => 'text-rose-400',
                                         };
                                     @endphp
-                                    <article class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col gap-4 {{ $isAvailable ? 'hover:border-zinc-700' : 'opacity-75' }} transition-colors">
+                                    <article class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col gap-4 {{ $isMaintenance ? 'opacity-60' : 'hover:border-zinc-700' }} transition-colors">
                                         <div class="flex justify-between items-start gap-2">
                                             <div>
                                                 <p class="text-xs text-zinc-500 mb-0.5">{{ $hub->tier }}</p>
                                                 <h4 class="text-xl font-bold text-white">{{ $hub->hub_number }}</h4>
                                             </div>
-                                            <span class="text-xs font-semibold {{ $statusColor }} shrink-0">
-                                                {{ $statusLabel }}
-                                            </span>
+                                            <div class="text-right shrink-0">
+                                                <span class="block text-xs font-semibold {{ $statusColor }}">
+                                                    {{ $statusLabel }}
+                                                </span>
+                                                @if ($hub->status === 'Disewa' && $activeSession && $activeSession->end_time->isFuture())
+                                                    <span class="block text-[11px] text-zinc-400 tabular-nums mt-0.5">
+                                                        Kosong pukul {{ $activeSession->end_time->format('H:i') }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                         </div>
 
                                         <div class="text-2xl font-bold text-white tabular-nums">
@@ -148,8 +157,11 @@
                                             </a>
                                         @elseif ($hub->status === 'Disewa')
                                             <a href="{{ route('customer.booking', $hub->id) }}" id="book-hub-{{ $hub->id }}"
-                                                class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white font-medium text-sm transition-colors">
-                                                Jadwalkan nanti
+                                                class="inline-flex items-center justify-center gap-2 text-center w-full min-h-11 px-4 py-2.5 rounded-lg border border-emerald-500/60 bg-emerald-500/10 hover:bg-emerald-600 hover:border-emerald-600 text-emerald-400 hover:text-white font-semibold text-sm transition-colors">
+                                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                                <span>Jadwalkan nanti</span>
                                             </a>
                                         @else
                                             <button type="button" disabled
