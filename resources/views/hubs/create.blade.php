@@ -52,7 +52,7 @@
 
                 <div class="pt-4 flex flex-col-reverse sm:flex-row gap-3">
                     <a href="{{ route('hubs.index') }}"
-                        class="w-full sm:w-1/3 min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition-colors">
+                        class="inline-flex items-center justify-center text-center w-full sm:w-1/3 min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white text-sm font-medium transition-colors">
                         Batal
                     </a>
                     <button type="submit"
