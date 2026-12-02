@@ -16,7 +16,7 @@
             <p class="text-zinc-400 text-sm">Masuk ke portal anggota</p>
         </div>
 
-        @error('email')
+        @error('login')
             <div role="alert" class="bg-zinc-950 border border-zinc-800 border-l-[3px] border-l-rose-500 text-rose-400 px-4 py-3 rounded-lg text-sm mb-6">
                 {{ $message }}
             </div>
@@ -26,10 +26,10 @@
             @csrf
 
             <div>
-                <label for="email" class="block text-sm font-medium text-zinc-300 mb-2">Email</label>
-                <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
-                    autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false"
-                    placeholder="email@kamu.com"
+                <label for="login" class="block text-sm font-medium text-zinc-300 mb-2">Email atau nama</label>
+                <input type="text" name="login" id="login" value="{{ old('login') }}" required autofocus
+                    autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false"
+                    placeholder="Email atau nama customer"
                     class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition-colors">
             </div>
 
@@ -39,8 +39,8 @@
                     <input type="password" name="password" id="password" required
                         autocomplete="current-password"
                         class="w-full min-h-11 bg-zinc-950 border border-zinc-800 rounded-lg pl-3.5 pr-12 py-2.5 text-zinc-100 focus:outline-none focus:border-emerald-500 transition-colors">
-                    <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="Tampilkan password"
-                        class="absolute inset-y-0 right-0 w-11 text-zinc-400 hover:text-zinc-100 rounded-r-lg transition-colors">
+                    <button type="button" tabindex="-1" data-toggle-password="password" aria-pressed="false" aria-label="Tampilkan password"
+                        class="absolute inset-y-0 right-0 w-11 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 rounded-r-lg transition-colors">
                         <svg data-icon-show class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
