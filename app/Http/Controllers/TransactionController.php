@@ -104,12 +104,12 @@ class TransactionController extends Controller
 
         $chartData = Transaction::where('status', 'Completed')
             ->where('created_at', '>=', $since)
-            ->selectRaw('DATE(created_at) as date, SUM(total_price) as total')
-            ->groupBy('date')
-            ->orderBy('date', 'asc')
+            ->selectRaw('DATE(created_at) as report_date, SUM(total_price) as total')
+            ->groupByRaw('DATE(created_at)')
+            ->orderByRaw('DATE(created_at) asc')
             ->get();
 
-        $chartLabels = $chartData->pluck('date')->toArray();
+        $chartLabels = $chartData->pluck('report_date')->toArray();
         $chartValues = $chartData->pluck('total')->map(fn ($value) => (int) $value)->toArray();
 
         $revenueLast7Days = (int) Transaction::where('status', 'Completed')
