@@ -15,28 +15,45 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // Memproses data login
+    // Memproses data login (email untuk admin/customer, atau nama untuk customer)
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
+            'login'    => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
+        $loginInput = trim($credentials['login']);
+        $password = $credentials['password'];
 
-            // Redirect berdasarkan role
-            if (Auth::user()->isAdmin()) {
-                return redirect()->route('hubs.index');
+        if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
+            if (Auth::attempt(['email' => $loginInput, 'password' => $password])) {
+                $request->session()->regenerate();
+
+                if (Auth::user()->isAdmin()) {
+                    return redirect()->route('hubs.index');
+                }
+
+                return redirect()->route('customer.dashboard');
             }
+        } else {
+            $customers = User::where('role', 'customer')
+                ->whereRaw('LOWER(name) = ?', [mb_strtolower($loginInput)])
+                ->get();
 
-            return redirect()->route('customer.dashboard');
+            foreach ($customers as $customer) {
+                if (Hash::check($password, $customer->password)) {
+                    Auth::login($customer);
+                    $request->session()->regenerate();
+
+                    return redirect()->route('customer.dashboard');
+                }
+            }
         }
 
         return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+            'login' => 'Email/nama atau password salah.',
+        ])->onlyInput('login');
     }
 
     // Menampilkan halaman register (khusus customer)
