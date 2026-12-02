@@ -87,7 +87,7 @@
                 @endphp
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <article class="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl p-6 sm:p-8 flex flex-col transition-colors">
+                    <article class="bg-zinc-900/60 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 sm:p-8 flex flex-col transition-colors">
                         <p class="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">STANDARD TIER</p>
                         <h3 class="text-2xl font-black uppercase text-white mb-2">HUB_STD</h3>
                         <p class="text-zinc-400 text-sm mb-6 pb-6 border-b border-zinc-800">
@@ -102,13 +102,16 @@
                             <li>Monitor 144Hz</li>
                             <li>Sofa standar</li>
                         </ul>
-                        <a href="{{ $ctaRoute }}" class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                        <a href="{{ $ctaRoute }}" class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-zinc-600 text-zinc-100 text-xs font-bold uppercase tracking-wider transition-colors">
                             {{ $ctaLabel }}
                         </a>
                     </article>
 
-                    <article class="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl p-6 sm:p-8 flex flex-col transition-colors">
-                        <p class="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">VIP TIER</p>
+                    <article class="bg-zinc-900 border border-zinc-600 hover:border-zinc-500 rounded-xl p-6 sm:p-8 flex flex-col transition-colors">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <p class="text-emerald-400 text-xs font-bold uppercase tracking-wider">VIP TIER</p>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">PILIHAN FAVORIT</span>
+                        </div>
                         <h3 class="text-2xl font-black uppercase text-white mb-2">HUB_VIP</h3>
                         <p class="text-zinc-400 text-sm mb-6 pb-6 border-b border-zinc-800">
                             Privasi ekstra untuk squad hingga 5 orang. Ruangan kedap suara dengan setup lebih lega.
@@ -122,12 +125,12 @@
                             <li>Monitor 240Hz</li>
                             <li>AC dan air purifier dedicated</li>
                         </ul>
-                        <a href="{{ $ctaRoute }}" class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                        <a href="{{ $ctaRoute }}" class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors">
                             {{ $ctaLabel }}
                         </a>
                     </article>
 
-                    <article class="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl p-6 sm:p-8 flex flex-col transition-colors">
+                    <article class="bg-zinc-900/60 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 sm:p-8 flex flex-col transition-colors">
                         <p class="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">VVIP TIER</p>
                         <h3 class="text-2xl font-black uppercase text-white mb-2">HUB_VVIP</h3>
                         <p class="text-zinc-400 text-sm mb-6 pb-6 border-b border-zinc-800">
@@ -142,7 +145,7 @@
                             <li>TV OLED 65" + surround sound</li>
                             <li>Recliner sofa premium</li>
                         </ul>
-                        <a href="{{ $ctaRoute }}" class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                        <a href="{{ $ctaRoute }}" class="inline-flex items-center justify-center text-center w-full min-h-11 px-4 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-zinc-600 text-zinc-100 text-xs font-bold uppercase tracking-wider transition-colors">
                             {{ $ctaLabel }}
                         </a>
                     </article>
